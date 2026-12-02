@@ -207,7 +207,7 @@ export default function Index() {
                   New Events Coming Soon
                 </CardTitle>
                 <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
-                  Our latest SUI-IEEE PATHX session has concluded. Watch the session recording and submit your feedback on the Events page.
+                  Our latest SUI-IEEE PATHX session has concluded. Watch the session recording and explore past events on the Events page.
                 </CardDescription>
               </CardHeader>
             </Card>

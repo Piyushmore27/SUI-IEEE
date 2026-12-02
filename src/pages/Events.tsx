@@ -259,7 +259,6 @@ export default function Events() {
       description: "An insightful online session in the SUI-IEEE PATHX Series, 'From Campus to Enterprise: Building a Career in Generative AI & Digital Transformation.' Featuring Vishnuprasad T V, Manager, Generative AI Consulting at EY (Big 4), this session explored navigating the transition from campus to the enterprise world and career opportunities and professional development in Generative AI and digital transformation. Mode: Online via Google Meet. Certificate of Participation provided.",
       status: "Completed",
       youtubeUrl: "https://www.youtube.com/live/BVcnAatzazI?si=ZyqtSZU0qtDHPJ-e",
-      feedbackUrl: "https://docs.google.com/forms/d/e/1FAIpQLSco3mQlbeY6qN7qKF30o3eXPnM3Km6TlBaFuj0PMWK2XThcbQ/viewform?usp=header",
       speakerLinkedinUrl: "https://www.linkedin.com/in/vishnuprasad-cmd"
     },
     {
