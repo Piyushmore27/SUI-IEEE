@@ -8,7 +8,7 @@ import { Calendar, Clock, MapPin, Users, Award, User, Building2, UserCheck } fro
 import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getActiveUpcomingEvents, getExpiredEvents } from "@/data/eventsData";
+import { getActiveUpcomingEvents, getExpiredEvents, type EventItem } from "@/data/eventsData";
 
 interface RegistrationButtonProps {
   registrationUrl?: string;
@@ -355,20 +355,7 @@ export default function Events() {
     return () => clearInterval(timer);
   }, []);
 
-  const staticUpcomingEvents = [
-    {
-      id: 4,
-      title: "WCCEST-26 International Conference",
-      date: "comming soon...",
-      time: "9:00 AM - 5:00 PM",
-      location: "declare soon",
-      type: "International Conference",
-      attendees: null,
-      maxAttendees: null,
-      description: "bringing together global experts, academics, and professionals to exchange knowledge, research, and innovative ideas.",
-      status: "Coming Soon"
-    }
-  ];
+  const staticUpcomingEvents: EventItem[] = [];
 
   const staticPastEvents = [
     {
@@ -689,8 +676,9 @@ export default function Events() {
 
           {/* Upcoming Events */}
           <TabsContent value="upcoming" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {upcomingEvents.map((event) => (
+            {upcomingEvents.length > 0 ? (
+              <div className={`grid grid-cols-1 ${upcomingEvents.length > 1 ? "lg:grid-cols-2" : "max-w-2xl mx-auto"} gap-8`}>
+                {upcomingEvents.map((event) => (
                 <Card
                   key={event.id}
                   className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
@@ -863,7 +851,19 @@ export default function Events() {
                   </CardContent>
                 </Card>
               ))}
-            </div>
+              </div>
+            ) : (
+              <Card className="max-w-2xl mx-auto text-center bg-white/70 dark:bg-gray-800/70 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md p-6">
+                <CardHeader>
+                  <CardTitle className="text-xl font-semibold text-gray-900 dark:text-white">
+                    New Events Coming Soon
+                  </CardTitle>
+                  <CardDescription className="text-gray-600 dark:text-gray-300 text-base">
+                    Stay tuned for upcoming SUI-IEEE sessions and workshops, or explore our recent sessions in the Past Events tab.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            )}
           </TabsContent>
 
           {/* Past Events */}
