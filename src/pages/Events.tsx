@@ -2,11 +2,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Clock, MapPin, Users, Award, User } from "lucide-react";
+import { Calendar, Clock, MapPin, Users, Award, User, Building2, UserCheck } from "lucide-react";
 import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { getActiveUpcomingEvents, getExpiredEvents } from "@/data/eventsData";
 
 interface RegistrationButtonProps {
   registrationUrl?: string;
@@ -147,6 +149,7 @@ function FeedbackButton({
 interface SpeakerInfoProps {
   speaker: string;
   speakerRole?: string;
+  speakerOrganization?: string;
   speakerImage?: string;
   speakerCredentials?: string[];
 }
@@ -154,24 +157,25 @@ interface SpeakerInfoProps {
 function SpeakerInfo({
   speaker,
   speakerRole,
+  speakerOrganization,
   speakerImage,
   speakerCredentials,
 }: SpeakerInfoProps) {
   return (
     <div className="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-xl bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/80">
       {speakerImage ? (
-        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 border-2 border-blue-500/30 shadow-md bg-gray-200 dark:bg-gray-700">
+        <div className="relative w-20 sm:w-24 rounded-xl overflow-hidden flex-shrink-0 border-2 border-blue-500/30 shadow-md bg-gray-200 dark:bg-gray-700">
           <img
             src={speakerImage}
             alt={speaker}
-            className="w-full h-full object-cover object-top"
+            className="w-full h-auto block"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = "none";
               const fallback = e.currentTarget.parentElement?.querySelector(".speaker-fallback");
               if (fallback) (fallback as HTMLElement).style.display = "flex";
             }}
           />
-          <div className="speaker-fallback hidden w-full h-full items-center justify-center bg-gradient-to-br from-blue-600 to-purple-600 text-white font-bold text-xl">
+          <div className="speaker-fallback hidden w-full aspect-square items-center justify-center bg-gradient-to-br from-blue-600 to-purple-600 text-white font-bold text-xl">
             {speaker.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
           </div>
         </div>
@@ -191,6 +195,11 @@ function SpeakerInfo({
         {speakerRole && (
           <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mt-0.5">
             {speakerRole}
+          </p>
+        )}
+        {speakerOrganization && (
+          <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-0.5">
+            {speakerOrganization}
           </p>
         )}
 
@@ -214,11 +223,139 @@ function SpeakerInfo({
   );
 }
 
+function EventTopics({ topics }: { topics?: string[] }) {
+  if (!Array.isArray(topics) || topics.length === 0) return null;
+
+  return (
+    <div className="p-4 rounded-xl bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/80">
+      <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2.5">
+        Topics Covered
+      </h4>
+      <ol className="space-y-1.5 text-sm text-gray-700 dark:text-gray-200">
+        {topics.map((topic, index) => (
+          <li key={index} className="flex items-start gap-2">
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 text-xs font-semibold flex-shrink-0 mt-0.5">
+              {index + 1}
+            </span>
+            <span>{topic}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function EventPosterPreview({ posterImage, title }: { posterImage?: string; title: string }) {
+  if (!posterImage) return null;
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="w-full flex items-center gap-4 p-3 rounded-xl bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/80 hover:border-blue-500/50 transition-all text-left group"
+        >
+          <div className="w-16 sm:w-20 flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm bg-white">
+            <img
+              src={posterImage}
+              alt={`${title} Event Poster`}
+              className="w-full h-auto block"
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              Official Event Poster
+            </p>
+            <p className="text-sm font-medium text-gray-900 dark:text-white mt-0.5 truncate">
+              {title}
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              Click to view full poster
+            </p>
+          </div>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl w-[95vw] p-3 sm:p-4 max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title} Event Poster</DialogTitle>
+          <DialogDescription>Official event poster for {title}</DialogDescription>
+        </DialogHeader>
+        <img
+          src={posterImage}
+          alt={`${title} Event Poster`}
+          className="w-full h-auto max-h-[82vh] object-contain mx-auto rounded-lg"
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface EventMetaRowsProps {
+  date: string;
+  time: string;
+  location: string;
+  organizer?: string;
+  studentCoordinator?: string;
+  certificate?: string;
+}
+
+function EventMetaRows({
+  date,
+  time,
+  location,
+  organizer,
+  studentCoordinator,
+  certificate,
+}: EventMetaRowsProps) {
+  return (
+    <>
+      <div className="flex items-center space-x-2">
+        <Calendar className="h-4 w-4 text-blue-500 flex-shrink-0" />
+        <span>{date}</span>
+      </div>
+      <div className="flex items-center space-x-2">
+        <Clock className="h-4 w-4 text-blue-500 flex-shrink-0" />
+        <span>{time}</span>
+      </div>
+      <div className="flex items-center space-x-2">
+        <MapPin className="h-4 w-4 text-blue-500 flex-shrink-0" />
+        <span>{location}</span>
+      </div>
+      {organizer && (
+        <div className="flex items-center space-x-2">
+          <Building2 className="h-4 w-4 text-blue-500 flex-shrink-0" />
+          <span>Organizer: {organizer}</span>
+        </div>
+      )}
+      {studentCoordinator && (
+        <div className="flex items-center space-x-2">
+          <UserCheck className="h-4 w-4 text-blue-500 flex-shrink-0" />
+          <span>Student Coordinator: {studentCoordinator}</span>
+        </div>
+      )}
+      {certificate && (
+        <div className="flex items-center space-x-2">
+          <Award className="h-4 w-4 text-blue-500 flex-shrink-0" />
+          <span>{certificate}</span>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function Events() {
   const [selectedTab, setSelectedTab] = useState("upcoming");
+  const [now, setNow] = useState(() => Date.now());
   const navigate = useNavigate();
 
-  const upcomingEvents = [
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const staticUpcomingEvents = [
     {
       id: 4,
       title: "WCCEST-26 International Conference",
@@ -233,7 +370,7 @@ export default function Events() {
     }
   ];
 
-  const pastEvents = [
+  const staticPastEvents = [
     {
       id: 8,
       title: "From Campus to Enterprise",
@@ -470,6 +607,16 @@ export default function Events() {
     } 
   ];
 
+  const upcomingEvents = [
+    ...getActiveUpcomingEvents(now),
+    ...staticUpcomingEvents,
+  ];
+
+  const pastEvents = [
+    ...getExpiredEvents(now),
+    ...staticPastEvents,
+  ];
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Registration Open":
@@ -593,32 +740,27 @@ export default function Events() {
 
                   <CardContent>
                     <div className="space-y-4 text-sm text-gray-600 dark:text-gray-400">
+                      {"topics" in event && <EventTopics topics={event.topics} />}
                       {"speaker" in event && event.speaker && (
                         <SpeakerInfo
                           speaker={event.speaker}
                           speakerRole={"speakerRole" in event ? event.speakerRole : undefined}
+                          speakerOrganization={"speakerOrganization" in event ? event.speakerOrganization : undefined}
                           speakerImage={"speakerImage" in event ? event.speakerImage : undefined}
                           speakerCredentials={"speakerCredentials" in event ? event.speakerCredentials : undefined}
                         />
                       )}
-                      <div className="flex items-center space-x-2">
-                        <Calendar className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                        <span>{event.date}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Clock className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                        <span>{event.time}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <MapPin className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                        <span>{event.location}</span>
-                      </div>
-                      {"certificate" in event && event.certificate && (
-                        <div className="flex items-center space-x-2">
-                          <Award className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                          <span>{event.certificate}</span>
-                        </div>
+                      {"posterImage" in event && (
+                        <EventPosterPreview posterImage={event.posterImage} title={event.title} />
                       )}
+                      <EventMetaRows
+                        date={event.date}
+                        time={event.time}
+                        location={event.location}
+                        organizer={"organizer" in event ? event.organizer : undefined}
+                        studentCoordinator={"studentCoordinator" in event ? event.studentCoordinator : undefined}
+                        certificate={"certificate" in event ? event.certificate : undefined}
+                      />
                       {(event.attendees || event.maxAttendees) && (
                         <div className="flex items-center space-x-2">
                           <Users className="h-4 w-4 text-blue-500 flex-shrink-0" />
@@ -637,7 +779,7 @@ export default function Events() {
                       ) : null}
 
                       {("speakerLinkedinUrl" in event && event.speakerLinkedinUrl || "whatsappCommunityUrl" in event && event.whatsappCommunityUrl) && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                        <div className={`grid grid-cols-1 ${"speakerLinkedinUrl" in event && event.speakerLinkedinUrl && "whatsappCommunityUrl" in event && event.whatsappCommunityUrl ? "sm:grid-cols-2" : ""} gap-2 pt-2`}>
                           {"speakerLinkedinUrl" in event && event.speakerLinkedinUrl && (
                             <Button
                               variant="outline"
@@ -759,32 +901,27 @@ export default function Events() {
 
                   <CardContent>
                     <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+                      {"topics" in event && <EventTopics topics={event.topics} />}
                       {"speaker" in event && event.speaker && (
                         <SpeakerInfo
                           speaker={event.speaker}
                           speakerRole={"speakerRole" in event ? event.speakerRole : undefined}
+                          speakerOrganization={"speakerOrganization" in event ? event.speakerOrganization : undefined}
                           speakerImage={"speakerImage" in event ? event.speakerImage : undefined}
                           speakerCredentials={"speakerCredentials" in event ? event.speakerCredentials : undefined}
                         />
                       )}
-                      <div className="flex items-center space-x-2">
-                        <Calendar className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                        <span>{event.date}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Clock className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                        <span>{event.time}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <MapPin className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                        <span>{event.location}</span>
-                      </div>
-                      {"certificate" in event && event.certificate && (
-                        <div className="flex items-center space-x-2">
-                          <Award className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                          <span>{event.certificate}</span>
-                        </div>
+                      {"posterImage" in event && (
+                        <EventPosterPreview posterImage={event.posterImage} title={event.title} />
                       )}
+                      <EventMetaRows
+                        date={event.date}
+                        time={event.time}
+                        location={event.location}
+                        organizer={"organizer" in event ? event.organizer : undefined}
+                        studentCoordinator={"studentCoordinator" in event ? event.studentCoordinator : undefined}
+                        certificate={"certificate" in event ? event.certificate : undefined}
+                      />
                       {event.attendees && (
                         <div className="flex items-center space-x-2">
                           <Users className="h-4 w-4 text-blue-500 flex-shrink-0" />

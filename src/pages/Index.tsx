@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,27 +9,21 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Newspaper, Image } from "lucide-react";
 import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import HeroSection from "../components/HeroSection";
+import { getHomeUpcomingEvents } from "@/data/eventsData";
 
 export default function Index() {
-  const upcomingEvents: Array<{
-    title: string;
-    subtitle?: string;
-    series?: string;
-    date: string;
-    time?: string;
-    location?: string;
-    speaker?: string;
-    speakerRole?: string;
-    certificate?: string;
-    description: string;
-    type: string;
-    registrationUrl?: string;
-    speakerLinkedinUrl?: string;
-    whatsappCommunityUrl?: string;
-  }> = [];
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const upcomingEvents = getHomeUpcomingEvents(now);
 
   const achievements = [
     {
@@ -98,7 +93,7 @@ export default function Index() {
                   className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
                 >
                   <CardHeader>
-                    <div className="flex justify-between items-center mb-3">
+                    <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
                       <div className="flex flex-wrap gap-2">
                         <Badge
                           variant={
@@ -108,7 +103,7 @@ export default function Index() {
                         >
                           {event.type}
                         </Badge>
-                        {"series" in event && event.series && (
+                        {event.series && (
                           <Badge variant="outline" className="text-xs font-semibold border-blue-500/40 text-blue-600 dark:text-blue-400">
                             {event.series}
                           </Badge>
@@ -121,30 +116,16 @@ export default function Index() {
                     <CardTitle className="text-xl font-semibold text-gray-900 dark:text-white">
                       {event.title}
                     </CardTitle>
-                    {"subtitle" in event && event.subtitle && (
+                    {event.subtitle && (
                       <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
                         {event.subtitle}
                       </p>
                     )}
-                  </CardHeader>
-
-                  <CardContent className="flex flex-col justify-between flex-grow">
-                    <div>
-                      {"speaker" in event && event.speaker && (
-                        <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mb-2">
-                          Speaker: {event.speaker} {"speakerRole" in event && event.speakerRole ? `(${event.speakerRole})` : ""}
-                        </p>
-                      )}
-                      <CardDescription className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                        {event.description}
-                      </CardDescription>
-                    </div>
-
-                    {"registrationUrl" in event && event.registrationUrl && (
-                      <div className="pt-2 space-y-2">
+                    {event.registrationUrl && (
+                      <div className="pt-3 pb-1">
                         <Button
                           asChild
-                          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:opacity-90 transition-all text-sm py-2"
+                          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:opacity-90 transition-all text-sm py-2 shadow-md"
                         >
                           <a
                             href={event.registrationUrl}
@@ -154,45 +135,66 @@ export default function Index() {
                             Register Now
                           </a>
                         </Button>
-                        {("speakerLinkedinUrl" in event && event.speakerLinkedinUrl || "whatsappCommunityUrl" in event && event.whatsappCommunityUrl) && (
-                          <div className="grid grid-cols-2 gap-2 pt-1">
-                            {"speakerLinkedinUrl" in event && event.speakerLinkedinUrl && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                asChild
-                                className="w-full border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs"
-                              >
-                                <a
-                                  href={event.speakerLinkedinUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center justify-center gap-1.5"
-                                >
-                                  <FaLinkedin className="h-3.5 w-3.5 text-[#0077B5]" />
-                                  <span>LinkedIn</span>
-                                </a>
-                              </Button>
-                            )}
-                            {"whatsappCommunityUrl" in event && event.whatsappCommunityUrl && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                asChild
-                                className="w-full border-green-500/30 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-950/40 text-xs"
-                              >
-                                <a
-                                  href={event.whatsappCommunityUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center justify-center gap-1.5"
-                                >
-                                  <FaWhatsapp className="h-3.5 w-3.5 text-[#25D366]" />
-                                  <span>WhatsApp</span>
-                                </a>
-                              </Button>
-                            )}
-                          </div>
+                      </div>
+                    )}
+                  </CardHeader>
+
+                  <CardContent className="flex flex-col justify-between flex-grow">
+                    <div>
+                      <CardDescription className="text-gray-700 dark:text-gray-300 leading-relaxed mb-3">
+                        {event.description}
+                      </CardDescription>
+                      {event.speaker && (
+                        <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5">
+                          Speaker: {event.speaker}
+                          {event.speakerRole ? ` — ${event.speakerRole}` : ""}
+                          {event.speakerOrganization ? `, ${event.speakerOrganization}` : ""}
+                        </p>
+                      )}
+                      {(event.time || event.location || event.certificate) && (
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
+                          {[event.time, event.location, event.certificate].filter(Boolean).join(" • ")}
+                        </p>
+                      )}
+                    </div>
+
+                    {(event.speakerLinkedinUrl || event.whatsappCommunityUrl) && (
+                      <div className={`grid ${event.speakerLinkedinUrl && event.whatsappCommunityUrl ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-1`}>
+                        {event.speakerLinkedinUrl && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            asChild
+                            className="w-full border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs"
+                          >
+                            <a
+                              href={event.speakerLinkedinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-center gap-1.5"
+                            >
+                              <FaLinkedin className="h-3.5 w-3.5 text-[#0077B5]" />
+                              <span>{event.whatsappCommunityUrl ? "LinkedIn" : "Connect with Speaker"}</span>
+                            </a>
+                          </Button>
+                        )}
+                        {event.whatsappCommunityUrl && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            asChild
+                            className="w-full border-green-500/30 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-950/40 text-xs"
+                          >
+                            <a
+                              href={event.whatsappCommunityUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-center gap-1.5"
+                            >
+                              <FaWhatsapp className="h-3.5 w-3.5 text-[#25D366]" />
+                              <span>WhatsApp</span>
+                            </a>
+                          </Button>
                         )}
                       </div>
                     )}
