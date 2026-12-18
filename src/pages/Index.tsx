@@ -11,6 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import HeroSection from "../components/HeroSection";
+import { EventRecordingAndFeedback } from "../components/EventRecordingAndFeedback";
 import { getHomeUpcomingEvents } from "@/data/eventsData";
 
 export default function Index() {
@@ -103,6 +104,11 @@ export default function Index() {
                         >
                           {event.type}
                         </Badge>
+                        {event.status === "Completed" && (
+                          <Badge className="bg-gray-100 text-gray-800 px-3 py-1 text-xs font-medium rounded-full">
+                            {event.status}
+                          </Badge>
+                        )}
                         {event.series && (
                           <Badge variant="outline" className="text-xs font-semibold border-blue-500/40 text-blue-600 dark:text-blue-400">
                             {event.series}
@@ -142,9 +148,12 @@ export default function Index() {
                       )}
                     </div>
 
-                    {(event.registrationUrl || event.speakerLinkedinUrl || event.whatsappCommunityUrl) && (
+                    {((event.registrationUrl && event.status === "Registration Open") ||
+                      (event.youtubeUrl && event.feedbackUrl) ||
+                      event.speakerLinkedinUrl ||
+                      event.whatsappCommunityUrl) && (
                       <div className="pt-2 space-y-2">
-                        {event.registrationUrl && (
+                        {event.registrationUrl && event.status === "Registration Open" && (
                           <Button
                             asChild
                             className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:opacity-90 transition-all text-sm py-2 shadow-md"
@@ -157,6 +166,12 @@ export default function Index() {
                               Register Now
                             </a>
                           </Button>
+                        )}
+                        {event.youtubeUrl && event.feedbackUrl && (
+                          <EventRecordingAndFeedback
+                            youtubeUrl={event.youtubeUrl}
+                            feedbackUrl={event.feedbackUrl}
+                          />
                         )}
                         {(event.speakerLinkedinUrl || event.whatsappCommunityUrl) && (
                           <div className={`grid ${event.speakerLinkedinUrl && event.whatsappCommunityUrl ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-1`}>

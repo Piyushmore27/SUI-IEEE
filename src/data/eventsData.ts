@@ -81,7 +81,6 @@ export const scheduledEvents: EventItem[] = [
     feedbackUrl:
       "https://docs.google.com/forms/d/e/1FAIpQLScUCHHG4-Rt6DAuJ5C4_M5ee2UbQRKdjWmTD_YjEW7k9iUJDg/viewform?usp=header",
     speakerLinkedinUrl: "https://www.linkedin.com/in/manish-uniyal-a4335930",
-    expiresAt: "2026-12-18T12:30:00+05:30",
     showOnHome: true,
   },
 ];

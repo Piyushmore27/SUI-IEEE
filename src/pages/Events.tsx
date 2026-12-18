@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Clock, MapPin, Users, Award, User, Building2, UserCheck, MessageSquare } from "lucide-react";
-import { FaLinkedin, FaWhatsapp, FaYoutube } from "react-icons/fa";
+import { Calendar, Clock, MapPin, Users, Award, User, Building2, UserCheck } from "lucide-react";
+import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { EventRecordingAndFeedback } from "@/components/EventRecordingAndFeedback";
 import { getActiveUpcomingEvents, getExpiredEvents, type EventItem } from "@/data/eventsData";
 
 interface RegistrationButtonProps {
@@ -340,57 +341,6 @@ function EventMetaRows({
         </div>
       )}
     </>
-  );
-}
-
-interface EventRecordingAndFeedbackProps {
-  youtubeUrl: string;
-  feedbackUrl: string;
-}
-
-function EventRecordingAndFeedback({
-  youtubeUrl,
-  feedbackUrl,
-}: EventRecordingAndFeedbackProps) {
-  return (
-    <div className="pt-2">
-      <div className="p-4 rounded-xl bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/80">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3">
-          Event Recording & Feedback
-        </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <Button
-            asChild
-            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:opacity-90 transition-all font-semibold"
-          >
-            <a
-              href={youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2"
-            >
-              <FaYoutube className="h-4 w-4 flex-shrink-0" />
-              <span>Watch Recording</span>
-            </a>
-          </Button>
-          <Button
-            variant="outline"
-            asChild
-            className="w-full border-purple-500/40 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 transition-all font-semibold"
-          >
-            <a
-              href={feedbackUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2"
-            >
-              <MessageSquare className="h-4 w-4 flex-shrink-0" />
-              <span>Submit Feedback</span>
-            </a>
-          </Button>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -817,6 +767,14 @@ export default function Events() {
                         />
                       ) : null}
 
+                      {"youtubeUrl" in event && event.youtubeUrl && "feedbackUrl" in event && event.feedbackUrl && (
+                        <EventRecordingAndFeedback
+                          youtubeUrl={event.youtubeUrl}
+                          feedbackUrl={event.feedbackUrl}
+                          className="mt-2"
+                        />
+                      )}
+
                       {("speakerLinkedinUrl" in event && event.speakerLinkedinUrl || "whatsappCommunityUrl" in event && event.whatsappCommunityUrl) && (
                         <div className={`grid grid-cols-1 ${"speakerLinkedinUrl" in event && event.speakerLinkedinUrl && "whatsappCommunityUrl" in event && event.whatsappCommunityUrl ? "sm:grid-cols-2" : ""} gap-2 pt-2`}>
                           {"speakerLinkedinUrl" in event && event.speakerLinkedinUrl && (
@@ -999,6 +957,7 @@ export default function Events() {
                         <EventRecordingAndFeedback
                           youtubeUrl={event.youtubeUrl}
                           feedbackUrl={event.feedbackUrl}
+                          className="mt-2"
                         />
                       ) : (("youtubeUrl" in event && event.youtubeUrl) || ("feedbackUrl" in event && event.feedbackUrl)) && (
                         <div className="grid grid-cols-1 gap-2 pt-4">
