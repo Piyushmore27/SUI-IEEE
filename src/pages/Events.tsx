@@ -767,10 +767,10 @@ export default function Events() {
                         />
                       ) : null}
 
-                      {"youtubeUrl" in event && event.youtubeUrl && "feedbackUrl" in event && event.feedbackUrl && (
+                      {"youtubeUrl" in event && event.youtubeUrl && (
                         <EventRecordingAndFeedback
                           youtubeUrl={event.youtubeUrl}
-                          feedbackUrl={event.feedbackUrl}
+                          feedbackUrl={"feedbackUrl" in event ? event.feedbackUrl : undefined}
                           className="mt-2"
                         />
                       )}
@@ -953,10 +953,10 @@ export default function Events() {
                         </div>
                       )}
 
-                      {"youtubeUrl" in event && event.youtubeUrl && "feedbackUrl" in event && event.feedbackUrl ? (
+                      {"youtubeUrl" in event && event.youtubeUrl && (("feedbackUrl" in event && event.feedbackUrl) || event.id === 9) ? (
                         <EventRecordingAndFeedback
                           youtubeUrl={event.youtubeUrl}
-                          feedbackUrl={event.feedbackUrl}
+                          feedbackUrl={"feedbackUrl" in event ? event.feedbackUrl : undefined}
                           className="mt-2"
                         />
                       ) : (("youtubeUrl" in event && event.youtubeUrl) || ("feedbackUrl" in event && event.feedbackUrl)) && (

@@ -74,12 +74,8 @@ export const scheduledEvents: EventItem[] = [
     description:
       "Explore the evolution of wireless communication technologies from 1G to 6G. This session will take participants through the major milestones in wireless technology, the innovations behind each generation, the defining pillars of modern wireless communication, and the future possibilities shaping the next generation of connectivity.",
     status: "Completed",
-    registrationUrl:
-      "https://docs.google.com/forms/d/e/1FAIpQLSfldZbwfPWGGIFz4DP2t4Bqo0f1iUZ7uQ8lRjU3JY62Bs3Dmg/viewform?usp=header",
     youtubeUrl:
       "https://www.youtube.com/live/EFFy-HdII9Y?si=J-OLNHPnrTPSCJVX",
-    feedbackUrl:
-      "https://docs.google.com/forms/d/e/1FAIpQLScUCHHG4-Rt6DAuJ5C4_M5ee2UbQRKdjWmTD_YjEW7k9iUJDg/viewform?usp=header",
     speakerLinkedinUrl: "https://www.linkedin.com/in/manish-uniyal-a4335930",
     showOnHome: true,
   },

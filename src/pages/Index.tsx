@@ -149,7 +149,7 @@ export default function Index() {
                     </div>
 
                     {((event.registrationUrl && event.status === "Registration Open") ||
-                      (event.youtubeUrl && event.feedbackUrl) ||
+                      event.youtubeUrl ||
                       event.speakerLinkedinUrl ||
                       event.whatsappCommunityUrl) && (
                       <div className="pt-2 space-y-2">
@@ -167,7 +167,7 @@ export default function Index() {
                             </a>
                           </Button>
                         )}
-                        {event.youtubeUrl && event.feedbackUrl && (
+                        {event.youtubeUrl && (
                           <EventRecordingAndFeedback
                             youtubeUrl={event.youtubeUrl}
                             feedbackUrl={event.feedbackUrl}
